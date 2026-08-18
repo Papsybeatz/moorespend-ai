@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MooreSpend AI
 
-## Getting Started
+MooreSpend AI is an AI-native expense intelligence platform designed for grant-funded and compliance-sensitive organizations. The MVP demonstrates agentic receipt ingestion, grant-to-expense compliance validation, and executive dashboards with AI-generated insights.
 
-First, run the development server:
+## Architecture overview
+
+- Frontend: Next.js 16 App Router with TypeScript
+- UI: Tailwind + Shadcn-inspired component primitives
+- AI workflow: agent orchestration modules in /agents
+- Data layer: Supabase Postgres + RLS-ready schema
+- Validation: Zod models for every input and output contract
+- Infra: Vercel-ready deployment and environment configuration
+
+## Agent workflow
+
+```mermaid
+flowchart LR
+    A[Receipt Upload] --> B[Vision Extraction Agent]
+    B --> C[Structuring Agent]
+    C --> D[Supabase Storage]
+    D --> E[Compliance Agent]
+    E --> F[Insight Agent]
+    F --> G[Dashboard + Audit Summary]
+```
+
+## Core workflow
+
+1. A receipt or invoice is uploaded through the drag-and-drop Uploader.
+2. The Vision Extraction Agent parses invoice metadata and returns structured values.
+3. The Structuring Agent normalizes categories and identifies anomalies.
+4. The Compliance Agent matches spend against restricted grant categories.
+5. The Insight Agent creates a grant-level burn-rate and compliance summary.
+6. The dashboard surfaces spending, flags, and supported explanations in one place.
+
+## Project structure
+
+- /app
+- /app/api
+- /agents
+- /components
+- /db
+- /lib
+- /utils
+
+## Local setup
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Copy the example environment file:
+
+```bash
+cp .env.example .env.local
+```
+
+3. Populate values for Supabase and AI providers:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL="https://your-project.supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY="your-anon-key"
+OPENAI_API_KEY="your-openai-key"
+```
+
+4. Start the app:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+5. Open the app at http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Supabase setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Use the SQL in /db/schema.sql and /db/seed.sql to create the required tables, policies, and demo data.
 
-## Learn More
+## Deployment to Vercel
 
-To learn more about Next.js, take a look at the following resources:
+1. Push the repo to GitHub.
+2. Import the project into Vercel.
+3. Add the environment variables from .env.example.
+4. Deploy.
+5. Confirm the build passes and the dashboard loads with seeded data.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Compliance and privacy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Donor names and personal identifiers are never sent to the LLM.
+- Only non-sensitive financial metadata is passed for policy reasoning.
+- All grant decisions are stored with a reason trace and timestamp.
 
-## Deploy on Vercel
+## Demo data
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The seeded demo includes:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- 3 grants with varied restriction models
+- 10 expenses across operating and program categories
+- Precomputed compliance flags and reasons
+- AI-generated insight summaries for each grant
+
+## Scripts
+
+```bash
+npm run dev
+npm run build
+npm run lint
+```
